@@ -2,7 +2,7 @@
 ## Title: MobWorth
 ## Notes: Estimated and observed vendor value per mob kill for WoW Classic Era/Hardcore.
 ## Author: OpenAI + User
-## Version: 0.3.2
+## Version: 0.3.4
 ## SavedVariables: MobWorthDB
 
 Database.lua

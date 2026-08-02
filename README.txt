@@ -1,4 +1,4 @@
-MobWorth v0.3.2
+MobWorth v0.3.3
 ================
 
 INSTALL
@@ -53,7 +53,7 @@ v0.2.3 tooltip styling:
 - Displayed drops are sorted by drop chance, highest first.
 
 
-v0.3.2 celebration proof of concept:
+v0.3.3 celebration proof of concept:
 - Tooltip headers are now [MobWorth] and bright-green [Top Value Drops].
 - Looting Tiger Meat from Young Stranglethorn Tiger (NPC 681) opens a centered celebration popup.
 - Popup is movable by dragging its upper area, resizable from its lower-right grip, and remembers position/size.
@@ -63,4 +63,4 @@ v0.3.2 celebration proof of concept:
 - /mobworth celebration on|off toggles celebrations.
 
 
-v0.3.2: Loot celebration capture now uses LOOT_READY plus guarded retries for Classic auto-loot compatibility.
+v0.3.3: Loot celebration capture now uses LOOT_READY plus guarded retries for Classic auto-loot compatibility.

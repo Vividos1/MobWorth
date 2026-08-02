@@ -353,8 +353,27 @@ local function createOptionsFrame()
     return f
 end
 
-local function isTigerMeatTestDrop(npcID, itemID)
-    return tonumber(npcID) == 681 and tonumber(itemID) == 12202
+local CELEBRATION_MAX_DROP_CHANCE = 2.0
+
+local function bundledDropChance(npcID, itemID)
+    npcID = tonumber(npcID)
+    itemID = tonumber(itemID)
+    if not npcID or not itemID then return nil end
+
+    local row = MobWorthBaselineDB and MobWorthBaselineDB[npcID]
+    if not row or type(row.d) ~= "table" then return nil end
+
+    for i = 1, #row.d, 2 do
+        if tonumber(row.d[i]) == itemID then
+            return tonumber(row.d[i + 1])
+        end
+    end
+    return nil
+end
+
+local function isCelebrationDrop(npcID, itemID)
+    local chance = bundledDropChance(npcID, itemID)
+    return chance ~= nil and chance > 0 and chance <= CELEBRATION_MAX_DROP_CHANCE, chance
 end
 
 local function itemInfo(itemID, fallbackName, fallbackSell)
@@ -436,13 +455,20 @@ local function addSample(npcID, npcName, value)
     while #stats.samples > MAX_SAMPLES do table.remove(stats.samples, 1) end
 end
 
+local function safeLootSourceInfo(slot)
+    if not GetLootSourceInfo then return {} end
+    local info = { GetLootSourceInfo(slot) }
+    if info[1] == nil or info[1] == false then return {} end
+    return info
+end
+
 local function uniqueSourceGUIDs()
     local result, seen = {}, {}
     local numSlots = GetNumLootItems and GetNumLootItems() or 0
-    if numSlots <= 0 then return false end
+    if numSlots <= 0 then return result end
     for slot = 1, numSlots do
         if GetLootSourceInfo then
-            local info = { GetLootSourceInfo(slot) }
+            local info = safeLootSourceInfo(slot)
             for i = 1, #info, 2 do
                 local guid = info[i]
                 if guid and not seen[guid] and parseNPCID(guid) then
@@ -483,7 +509,7 @@ local function allocateSlotValue(slot, sourceValues, sources)
 
     local slotSources = {}
     if GetLootSourceInfo then
-        local info = { GetLootSourceInfo(slot) }
+        local info = safeLootSourceInfo(slot)
         for i = 1, #info, 2 do
             local guid, qty = info[i], tonumber(info[i + 1]) or 1
             if guid and parseNPCID(guid) then slotSources[#slotSources + 1] = { guid = guid, qty = qty } end
@@ -531,7 +557,7 @@ local function recordCurrentLoot()
             if itemID then
                 local slotSources = {}
                 if GetLootSourceInfo then
-                    local info = { GetLootSourceInfo(slot) }
+                    local info = safeLootSourceInfo(slot)
                     for i = 1, #info, 2 do
                         local guid = info[i]
                         if guid and parseNPCID(guid) then slotSources[#slotSources + 1] = guid end
@@ -540,7 +566,8 @@ local function recordCurrentLoot()
                 if #slotSources == 0 then slotSources = sources end
                 for _, guid in ipairs(slotSources) do
                     local npcID = parseNPCID(guid)
-                    if isTigerMeatTestDrop(npcID, itemID) then
+                    local shouldCelebrate = isCelebrationDrop(npcID, itemID)
+                    if shouldCelebrate then
                         local lootKey = tostring(lootWindowGeneration) .. ":" .. tostring(guid) .. ":" .. tostring(itemID)
                         if not celebratedLootKeys[lootKey] then
                             celebratedLootKeys[lootKey] = true
